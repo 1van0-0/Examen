@@ -119,3 +119,28 @@ function draw() {
   let colorRiesgo = lerpColor(color(46, 196, 230), color(237, 34, 93), indicadorCruzado);
   fill(colorRiesgo);
   rect(40, 120, 560 * indicadorCruzado, 30);
+
+  // // APORTE (Clemente Nowaski): Despliegue de lecturas individuales y recomendaciÃ³n 
+// final segÃºn el umbral de riesgo (0.65), mÃ¡s la implementaciÃ³n de keyPressed() 
+// para alternar la falla simulada en vivo mediante la tecla 'f'.
+ 
+fill(20);
+  text("DÃ³lar actual: $" + nf(ultimoDolar, 1, 2) + " CLP", 40, 185);
+  text("Mercado Bancario Hoy: " + (esFeriadoProximo ? "FERIADO (Cerrado)" : "ABIERTO (HÃ¡bil)"), 40, 210);
+
+  fill(40);
+  textSize(16);
+  if (indicadorCruzado > 0.65) {
+    text("RECOMENDACIÃ“N: ALTO RIESGO â€” Transferir HOY antes del cierre.", 40, 260);
+  } else {
+    text("RECOMENDACIÃ“N: RIESGO NORMAL â€” OperaciÃ³n estÃ¡ndar.", 40, 260);
+  }
+  textSize(14);
+}
+
+// Tecla 'f' para provocar la falla en vivo durante la defensa
+function keyPressed() {
+  if (key === 'f' || key === 'F') {
+    fallaSimulada = !fallaSimulada;
+  }
+}
