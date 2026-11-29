@@ -29,3 +29,44 @@ function setup() {
     cargarFuente("feriados", urlFeriados, 0); // 0 = pedir una sola vez
   }
 }
+// APORTE (Ivan Salinas): Implementó la función leerCrudoFeriado() 
+// para validar feriados en el calendario de Chile, la función estadoFuentes() 
+// para gestionar la honestidad del estado de los datos (al día, dato viejo, sin datos), 
+// y el inicio de actualizarSenal() para detener la señal si falta alguna fuente.
+function leerCrudoFeriado() {
+  if (usarSimulada) {
+    if (fallaSimulada) return null;
+    return false;
+  }
+
+  let f = datosDe("feriados");
+  if (f === null) return null;
+
+  let hoyStr = new Date().toISOString().split('T')[0];
+  for (let item of f) {
+    if (item.date === hoyStr) {
+      return true;
+    }
+  }
+  return false;
+}
+
+// ESTADO DE FUENTES
+function estadoFuentes() {
+  if (usarSimulada) {
+    return fallaSimulada ? "simulada · sin datos" : "simulada";
+  }
+
+  let segDolar = segundosSinDatos("dolar");
+  let segFeriado = segundosSinDatos("feriados");
+
+  if (segDolar === Infinity || segFeriado === Infinity) {
+    return "esperando datos...";
+  }
+
+  if (segDolar > segundosViejo) {
+    return "dato viejo: actualizar conexión";
+  }
+
+  return "al día";
+}
