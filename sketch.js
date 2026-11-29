@@ -70,3 +70,52 @@ function estadoFuentes() {
 
   return "al día";
 }
+// APORTE (Vicente Salazar): Implementación del Indicador Cruzado 
+// mediante map(), constrain() y lerp(), más la estructura visual en draw() 
+// con barra de riesgo dinámico (lerpColor) y manejo de falta de datos.
+// ACTUALIZACIÓN DEL INDICADOR CRUZADO
+
+function actualizarSenal() {
+  ultimoDolar = leerCrudoDolar();
+  esFeriadoProximo = leerCrudoFeriado();
+
+  if (ultimoDolar === null  esFeriadoProximo === null) {
+    return; // Si falta una fuente, la señal no se inventa
+  }
+
+  let sDolar = map(ultimoDolar, minDolar, maxDolar, 0, 1);
+  sDolar = constrain(sDolar, 0, 1);
+
+  let factorFeriado = esFeriadoProximo ? 1.4 : 1.0;
+  let objetivoCruzado = constrain(sDolar * factorFeriado, 0, 1);
+
+  indicadorCruzado = lerp(indicadorCruzado, objetivoCruzado, 0.1);
+}
+
+// DIBUJO Y PANTALLA
+function draw() {
+  background(245, 243, 235);
+  actualizarSenal();
+
+  fill(30);
+  text("Dashboard de Riesgo Cambiario Pyme", 40, 40);
+
+  fill(100);
+  text("Estado: " + estadoFuentes(), 40, 65);
+
+  if (ultimoDolar === null  esFeriadoProximo === null) {
+    fill(180, 50, 50);
+    rect(40, 120, 560, 40);
+    fill(255);
+    text("SIN DATOS: No se puede calcular el indicador de decisión", 50, 145);
+    return;
+  }
+
+  // Fondo de la barra de indicador
+  fill(220);
+  rect(40, 120, 560, 30);
+
+  // Barra rellena del indicador cruzado de riesgo
+  let colorRiesgo = lerpColor(color(46, 196, 230), color(237, 34, 93), indicadorCruzado);
+  fill(colorRiesgo);
+  rect(40, 120, 560 * indicadorCruzado, 30);
