@@ -1,4 +1,15 @@
-// APORTE (Mathias Kris): Definición de la documentación general del proyecto,
+// =================================================================
+// PROYECTO EXAMEN: DASHBOARD DE RIESGO CAMBIARIO PYME
+// Para quién: Gabriel, dueño de una Pyme importadora en Santiago.
+// Decisión: Transferir pagos en USD hoy a proveedores o esperar al próximo día hábil.
+// Fuentes:
+// 1. ExchangeRate-API (https://open.er-api.com/v6/latest/USD) -> Dólar a CLP.
+// 2. Nager.Date (https://date.nager.at/api/v3/PublicHolidays/2026/CL) -> Feriados de Chile.
+// =================================================================
+
+
+
+// // APORTE (Mathias Kris): Definición de la documentación general del proyecto,
 // declaración de variables globales de URLs, estado y calibración, inicialización del 
 // lienzo de p5.js en setup() y conexión inicial de fuentes mediante cargarFuente().
 // CONFIGURACIÓN Y VARIABLES GLOBALES
@@ -11,8 +22,8 @@ let minutosPedidos = 60;
 let segundosViejo = 3600;
 
 // Calibración: rango medido razonable para el Dólar en CLP
-let minDolar = 940;
-let maxDolar = 1060;
+let minDolar = 880;
+let maxDolar = 980;
 
 // Estado entre cuadros
 let ultimoDolar = null;
@@ -29,7 +40,20 @@ function setup() {
     cargarFuente("feriados", urlFeriados, 0); // 0 = pedir una sola vez
   }
 }
-// APORTE (Ivan Salinas): Implementó la función leerCrudoFeriado() 
+
+// FUNCIONES DE LECTURA CRUDAS
+function leerCrudoDolar() {
+   if (fallaSimulada) return null;
+  if (usarSimulada) {
+    return 935 + 20 * noise(frameCount * 0.01);
+  }
+
+  let d = datosDe("dolar");
+  if (d === null) return null;
+  return d.rates.CLP;
+}
+
+// // APORTE (Ivan Salinas): Implementó la función leerCrudoFeriado() 
 // para validar feriados en el calendario de Chile, la función estadoFuentes() 
 // para gestionar la honestidad del estado de los datos (al día, dato viejo, sin datos), 
 // y el inicio de actualizarSenal() para detener la señal si falta alguna fuente.
@@ -70,7 +94,8 @@ function estadoFuentes() {
 
   return "al día";
 }
-// APORTE (Vicente Salazar): Implementación del Indicador Cruzado 
+
+// // APORTE (Vicente Salazar): Implementación del Indicador Cruzado 
 // mediante map(), constrain() y lerp(), más la estructura visual en draw() 
 // con barra de riesgo dinámico (lerpColor) y manejo de falta de datos.
 // ACTUALIZACIÓN DEL INDICADOR CRUZADO
@@ -79,7 +104,7 @@ function actualizarSenal() {
   ultimoDolar = leerCrudoDolar();
   esFeriadoProximo = leerCrudoFeriado();
 
-  if (ultimoDolar === null  esFeriadoProximo === null) {
+  if (ultimoDolar === null || esFeriadoProximo === null) {
     return; // Si falta una fuente, la señal no se inventa
   }
 
@@ -103,7 +128,7 @@ function draw() {
   fill(100);
   text("Estado: " + estadoFuentes(), 40, 65);
 
-  if (ultimoDolar === null  esFeriadoProximo === null) {
+  if (ultimoDolar === null || esFeriadoProximo === null) {
     fill(180, 50, 50);
     rect(40, 120, 560, 40);
     fill(255);
@@ -120,20 +145,20 @@ function draw() {
   fill(colorRiesgo);
   rect(40, 120, 560 * indicadorCruzado, 30);
 
-  // // APORTE (Clemente Nowaski): Despliegue de lecturas individuales y recomendaciÃ³n 
-// final segÃºn el umbral de riesgo (0.65), mÃ¡s la implementaciÃ³n de keyPressed() 
+  // // APORTE (Clemente Nowaski): Despliegue de lecturas individuales y recomendación 
+// final según el umbral de riesgo (0.65), más la implementación de keyPressed() 
 // para alternar la falla simulada en vivo mediante la tecla 'f'.
  
 fill(20);
-  text("DÃ³lar actual: $" + nf(ultimoDolar, 1, 2) + " CLP", 40, 185);
-  text("Mercado Bancario Hoy: " + (esFeriadoProximo ? "FERIADO (Cerrado)" : "ABIERTO (HÃ¡bil)"), 40, 210);
+  text("Dólar actual: $" + nf(ultimoDolar, 1, 2) + " CLP", 40, 185);
+  text("Mercado Bancario Hoy: " + (esFeriadoProximo ? "FERIADO (Cerrado)" : "ABIERTO (Hábil)"), 40, 210);
 
   fill(40);
   textSize(16);
   if (indicadorCruzado > 0.65) {
-    text("RECOMENDACIÃ“N: ALTO RIESGO â€” Transferir HOY antes del cierre.", 40, 260);
+    text("RECOMENDACIÓN: ALTO RIESGO — Transferir HOY antes del cierre.", 40, 260);
   } else {
-    text("RECOMENDACIÃ“N: RIESGO NORMAL â€” OperaciÃ³n estÃ¡ndar.", 40, 260);
+    text("RECOMENDACIÓN: RIESGO NORMAL — Operación estándar.", 40, 260);
   }
   textSize(14);
 }
