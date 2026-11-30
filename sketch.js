@@ -11,8 +11,8 @@ let minutosPedidos = 60;
 let segundosViejo = 3600;
 
 // Calibración: rango medido razonable para el Dólar en CLP
-let minDolar = 880;
-let maxDolar = 980;
+let minDolar = 940;
+let maxDolar = 1060;
 
 // Estado entre cuadros
 let ultimoDolar = null;
